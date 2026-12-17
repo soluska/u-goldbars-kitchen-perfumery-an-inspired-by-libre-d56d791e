@@ -23,6 +23,25 @@ Swirl 30 seconds until clear, cap, rest dark 7 days, swirling daily; rest 2 more
 Safety: patch-test one spray on inner elbow; wait 24 hours before wearing."""
 
 
+# Ingredient amounts in grams, in the order they appear in ENTRY.
+# The 0.01 g scale mentioned in the text is equipment, not an ingredient,
+# so it is deliberately not listed here.
+INGREDIENT_GRAMS = (
+    7.80,  # perfumer's alcohol
+    0.30,  # lavender oil
+    0.25,  # mandarin oil
+    0.10,  # blackcurrant bud absolute
+    0.15,  # petitgrain oil
+    0.20,  # lavender absolute
+    0.35,  # orange blossom absolute
+    0.25,  # jasmine absolute
+    0.25,  # musk (galaxolide)
+    0.20,  # vanilla absolute
+    0.10,  # cedarwood oil
+    0.05,  # ambergris tincture
+)
+
+
 def main() -> None:
     text = ENTRY
     # Self-checks before writing: UTF-8 encodable, non-blank, within gate.
@@ -30,6 +49,13 @@ def main() -> None:
     assert text.strip(), "entry text must not be blank"
     assert 1 <= len(text) <= 800, f"entry must be 1-800 chars, got {len(text)}"
     assert encoded.decode("utf-8") == text
+    # The recipe must actually make the 10 g bottle it promises: every
+    # listed amount must appear verbatim in the entry text, and the
+    # amounts must sum to exactly 10.00 g.
+    for grams in INGREDIENT_GRAMS:
+        assert f"{grams:.2f} g" in text, f"amount {grams:.2f} g missing from entry"
+    total = round(sum(INGREDIENT_GRAMS), 2)
+    assert total == 10.00, f"ingredient amounts must sum to 10.00 g, got {total:.2f} g"
 
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
